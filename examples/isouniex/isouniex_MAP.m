@@ -182,7 +182,7 @@ lb = [lb_lnk*N1s; lb_lnC*N1s; lb_lnhf; lb_lnk*[N1s;N1s]; lb_lnC*N1s; lb_lnkappaT
 ub = [ub_lnk*N1s; ub_lnC*N1s; ub_lnhf; ub_lnk*[N1s;N1s]; ub_lnC*N1s; ub_lnkappaT; ub_lnell*ones(5,1); ub_O*ones(15,1)];
 
 [x,fval,exitflag,output,lambda] = fmincon( ...
-    @(x) obj_fun(x, []), x0, [], [], [], [], lb, ub, nonlcon, options);
+    @(x) obj_fun(x, []), x0, [], [], [], [], [], [], nonlcon, options);
 
 if exitflag < 1
     gradM = NaN;
@@ -238,7 +238,7 @@ save(fullfile(resultsDir, "isouniex_MAP_results_" ...
     "exitflag", "output", "lambda", "gradM", "hessM", "B", "constraint_err" ...
 );
 
-if ~isequal(x, x0) && (any(isnan(hessM)) || min(eig(hessM)) < 0 || max(abs(gradM)) > 1 || exitflag < 1)
+if ~isequal(x, x0) && (any(isnan(hessM), 'all') || min(eig(hessM)) < 0 || max(abs(gradM)) > 1 || exitflag < 1)
     if options.Algorithm == "interior-point"
         options.Algorithm = "sqp";
         options.MaxFunctionEvaluations=500;

@@ -119,7 +119,7 @@ save(fullfile(resultsDir, "x-cut_quartz_MAP_results.mat"), "x0", "x", "err", "fv
     "exitflag", "output", "lambda", "gradM", "hessM", "B", "constraint_err" ...
 );
 
-if ~isequal(x, x0) && (any(isnan(hessM)) || min(eig(hessM)) < 0 || max(abs(gradM)) > 1e-2 || exitflag < 1)
+if ~isequal(x, x0) && (any(isnan(hessM), 'all') || min(eig(hessM)) < 0 || max(abs(gradM)) > 1e-2 || exitflag < 1)
     if exitflag < 1 || options.Algorithm == "interior-point"
         options.Algorithm = "sqp";
         options.MaxFunctionEvaluations=500;
