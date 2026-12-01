@@ -114,7 +114,7 @@ if nargin < 2 || isempty(x0)
     x0 = x;
 end
 
-true_params = load("examples\true_params.mat");
+true_params = load("examples/true_params.mat");
 lnCf = log(polyval(true_params.gold_film.c, data.T)) + log(polyval(true_params.gold_film.rho, data.T));
 lnCs = log(polyval(true_params.YSZ.c, data.T)) + log(polyval(true_params.YSZ.rho, data.T));
 
