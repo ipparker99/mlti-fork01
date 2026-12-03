@@ -4,7 +4,7 @@ if nargin < 3 || isempty(options)
         SpecifyObjectiveGradient=true, ...
         FiniteDifferenceType="central", ...
         StepTolerance=1e-10, FunctionTolerance=1e-10, ...
-        MaxFunctionEvaluations=500, Algorithm="quasi-newton", MaxIterations=100);
+        MaxFunctionEvaluations=300, Algorithm="quasi-newton", MaxIterations=100);
 end
 data = load("isoisoex_data_stats.mat");
 data.kappa_mu = data.kappa_mu{trialNum};
@@ -168,7 +168,7 @@ if ~isequal(x, x0) && (isnan(hessian) || min(eig(hessian)) < 0 || max(abs(grad))
     %     options.Algorithm = "trust-region";
     %     options.MaxIterations=10;
     % end
-    isoisoex_MAP(trialNum, x, options)
+    isoisoex_MAP_knownC(trialNum, x, options)
 end
 end
 
