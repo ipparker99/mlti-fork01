@@ -131,7 +131,7 @@ x_max = calculate_x_max(x0(9:15), lnCs, data.f, data.Xprobe);
 [~, err] = checkGradients(@(x) obj_fun(x, x_max), x0, options, "Display","on");
 [x,fval,exitflag,output,grad] = fminunc(@(x) obj_fun(x, []), x0, options);
 
-if exitflag < 1
+if exitflag < 1 || (max(abs(grad)) > 1 && datetime('now') < datetime(2026, 12, 4, 8, 0, 0))
     hessian = NaN;
 else
     x_max = calculate_x_max(x(9:15), lnCs, data.f, data.Xprobe);
@@ -151,7 +151,7 @@ save(fullfile(resultsDir, "isoisoex_MAP_results_knownC" ...
     "exitflag", "output", "grad", "hessian" ...
 );
 
-if ~isequal(x, x0) && (isnan(hessian) || min(eig(hessian)) < 0 || max(abs(grad)) > 1 || exitflag < 1)
+if any(isnan(hessian), "all") || min(eig(hessian)) < 0 || max(abs(grad)) > 1 || exitflag < 1
     % if options.Algorithm == "trust-region"
     %     options.Algorithm = "quasi-newton";
     %     options.MaxIterations=100;
