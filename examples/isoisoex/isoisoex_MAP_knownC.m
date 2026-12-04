@@ -24,10 +24,6 @@ if ~exist(resultsDir, 'dir')
     mkdir(resultsDir);
 end
 
-if numel(x0) ~= 20
-    error("numel(x0) ~= 20")
-end
-
 if nargin < 2 || isempty(x0)
     %% LOAD DATA
     data_ws.f = data.f;
