@@ -1,5 +1,5 @@
 function x_cut_quartz_MAP(x0, options)
-data = load("x-cut_quartz_data_stats.mat");
+data = load("x-cut_quartz_data_stats_Nov4.mat");
 
 checkpointDir = "checkpoints";
 if ~exist(checkpointDir, 'dir')
