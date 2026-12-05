@@ -82,7 +82,7 @@ else
     % normalize x
     x(8:10) = x(8:10)/norm(x(8:10));
 
-    x_max = calculate_x_max(x0(4), x0(5), x0(6), data.f, data.Xprobe);
+    x_max = calculate_x_max(x(4), x(5), x(6), data.f, data.Xprobe);
     [fval, grad] = obj_fun(x, x_max);
     
     [~, Jc] = nonlcon_check(x);
@@ -129,7 +129,7 @@ if ~isequal(x, x0) && (any(isnan(hessM), 'all') || min(eig(hessM)) < 0 || max(ab
         options.Algorithm = "interior-point";
         options.MaxFunctionEvaluations=75;
     end
-    x_cut_quartz_MAP(x0, options)
+    x_cut_quartz_MAP(x, options)
 end
 end
 
