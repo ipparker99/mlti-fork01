@@ -43,16 +43,16 @@ end
 
 obj_fun = @(x, x_max) format4optim( ...
     @(xi) nl_posterior( ...
-        xi(1), xi(2), xi(3), xi(4), xi(5), xi(6), ...
-        xi(7), xi(8), xi(9), xi(10), data, x_max ...
+        xi(1), xi(2), xi(3), 2.4069, 1.8405, xi(4), ...
+        xi(5), xi(6), xi(7), xi(8), data, x_max ...
     ), x ...
 );
 nonlcon = @(x) format4constraint([], ...
-    @(xi) hyper_sphere(xi(8), xi(9), xi(10)), ...
+    @(xi) hyper_sphere(xi(6), xi(7), xi(8)), ...
     x ...
 );
 nonlcon_check = @(x) format4optim( ...
-    @(xi) hyper_sphere(xi(8), xi(9), xi(10)), ...
+    @(xi) hyper_sphere(xi(6), xi(7), xi(8)), ...
     x ...
 );
 
@@ -80,22 +80,22 @@ if exitflag < 1
     hessM = NaN;
 else
     % normalize x
-    x(8:10) = x(8:10)/norm(x(8:10));
+    x(6:8) = x(6:8)/norm(x(6:8));
 
-    x_max = calculate_x_max(x(4), x(5), x(6), data.f, data.Xprobe);
+    x_max = calculate_x_max(2.4069, 1.8405, x(4), data.f, data.Xprobe);
     [fval, grad] = obj_fun(x, x_max);
     
     [~, Jc] = nonlcon_check(x);
     lam = (Jc*Jc') \ Jc * grad(:);
-    B = blkdiag(eye(7), null(full(Jc(1, 8:10))));
-    Hc = zeros(10,10);
-    Hc(8:10,8:10) = 2*lam*eye(3);
+    B = blkdiag(eye(5), null(full(Jc(1, 6:8))));
+    Hc = zeros(8,8);
+    Hc(6:8,6:8) = 2*lam*eye(3);
 
     try
         max(abs(Jc*B))
         assert(max(abs(Jc*B), [], "all") < 1e-8);
-        max(abs(B'*B-eye(9)))
-        assert(max(abs(B'*B-eye(9)), [], "all") < 1e-8);
+        max(abs(B'*B-eye(7)))
+        assert(max(abs(B'*B-eye(7)), [], "all") < 1e-8);
         max(abs(lam+lambda.eqnonlin))
         assert(max(abs(lam+lambda.eqnonlin)) < 1e-8);
         disp("PASS")
