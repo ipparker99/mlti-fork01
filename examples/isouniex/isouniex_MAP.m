@@ -132,7 +132,7 @@ if nargin < 3 || isempty(options)
         SpecifyConstraintGradient=true, ...
         FiniteDifferenceType="central", ...
         StepTolerance=1e-10, FunctionTolerance=1e-10, ...
-        MaxFunctionEvaluations=1000, Algorithm="sqp", InitTrustRegionRadius=1e-6);%,...
+        MaxFunctionEvaluations=1500, Algorithm="sqp", InitTrustRegionRadius=1e-6);%,...
         % EnableFeasibilityMode=true, SubproblemAlgorithm="cg");
 end
 
@@ -167,22 +167,22 @@ err = [];
 constraint_err = [];
 
 % normalize x0
-for i = 0:4
-    x0([43+i,48+i,53+i]) = x0([43+i,48+i,53+i])/norm(x0([43+i,48+i,53+i]));
-end
+% for i = 0:4
+%     x0([43+i,48+i,53+i]) = x0([43+i,48+i,53+i])/norm(x0([43+i,48+i,53+i]));
+% end
 
 lb_lnk = -1.51; ub_lnk = 6.93;
 lb_lnC = -0.387; ub_lnC = 2.01;
 lb_lnhf = -2.02; ub_lnhf = -1.84;
 lb_lnkappaT = -4.26; ub_lnkappaT = 10.7;
 lb_lnell = 0; ub_lnell = 10;
-lb_O = -2; ub_O = 2;
+lb_O = -5; ub_O = 5;
 N1s = ones(N,1);
 lb = [lb_lnk*N1s; lb_lnC*N1s; lb_lnhf; lb_lnk*[N1s;N1s]; lb_lnC*N1s; lb_lnkappaT; lb_lnell*ones(5,1); lb_O*ones(15,1)];
 ub = [ub_lnk*N1s; ub_lnC*N1s; ub_lnhf; ub_lnk*[N1s;N1s]; ub_lnC*N1s; ub_lnkappaT; ub_lnell*ones(5,1); ub_O*ones(15,1)];
 
 [x,fval,exitflag,output,lambda] = fmincon( ...
-    @(x) obj_fun(x, []), x0, [], [], [], [], lb, ub, nonlcon, options);
+    @(x) obj_fun(x, []), x0, [], [], [], [], [], [], nonlcon, options);
 
 if exitflag < 1
     gradM = NaN;
@@ -204,7 +204,7 @@ else
     for i = 0:4
        B([43+i,48+i,53+i], [43+2*i, 44+2*i]) = null(full(Jc(i+1, [43+i,48+i,53+i])));
        Hc{i+1} = zeros(57,57);
-       Hc{i+1}([43+i,48+i,53+i],[43+i,48+i,53+i]) = 2*lam(i+1);
+       Hc{i+1}([43+i,48+i,53+i],[43+i,48+i,53+i]) = 2*lam(i+1)*eye(3);
     end
 
     try
@@ -217,7 +217,7 @@ else
     end
     gradM = B'*grad(:);
 
-    if max(abs(gradM)) > 1 && datetime('now') < datetime(2026, 11, 6, 8, 0, 0)
+    if max(abs(gradM)) > 1 && datetime('now') < datetime(2026, 12, 4, 8, 0, 0)
         hessM = NaN;
     else
         hessian = central_diff_hessian(@(x) obj_fun(x, x_max), x, 1e-4);
@@ -238,8 +238,8 @@ save(fullfile(resultsDir, "isouniex_MAP_results_" ...
     "exitflag", "output", "lambda", "gradM", "hessM", "B", "constraint_err" ...
 );
 
-if ~isequal(x, x0) && (isnan(hessM) || min(eig(hessM)) < 0 || max(abs(gradM)) > 1 || exitflag < 1)
-    if exitflag < 1 || options.Algorithm == "interior-point"
+if any(isnan(hessM), 'all') || min(eig(hessM)) < 0 || max(abs(gradM)) > 1 || exitflag < 1
+    if options.Algorithm == "interior-point"
         options.Algorithm = "sqp";
         options.MaxFunctionEvaluations=500;
     else

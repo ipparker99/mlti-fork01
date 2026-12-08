@@ -1,6 +1,6 @@
 clear; clc;
 
-load x-cut_quartz_data_reps.mat
+load x-cut_quartz_data_reps_Nov4.mat
 
 [Nprobe, N, n, Nf, Nrep] = size(phi_obs);
 mu = circular_mean(phi_obs, ndims(phi_obs));
@@ -8,7 +8,7 @@ Rbar = R(phi_obs, ndims(phi_obs))./Nrep;
 kappa = get_kappa(Rbar);
 kappa_mu = Nrep.*Rbar.*kappa;
 
-save("x-cut_quartz_data_stats.mat", "mu", "Rbar", "kappa", "kappa_mu", "f", "Xprobe", "Sxx", "Syy", "Sxy")
+save("x-cut_quartz_data_stats_Nov4.mat", "mu", "Rbar", "kappa", "kappa_mu", "f", "Xprobe", "Sxx", "Syy", "Sxy")
 
 function out = circular_mean(x, dim)
     s = sin(x);
