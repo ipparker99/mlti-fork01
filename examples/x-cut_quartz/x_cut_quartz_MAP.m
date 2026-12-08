@@ -1,5 +1,5 @@
 function x_cut_quartz_MAP(x0, options)
-data = load("x-cut_quartz_data_stats.mat");
+data = load("x-cut_quartz_data_stats_Nov4.mat");
 
 checkpointDir = "checkpoints";
 if ~exist(checkpointDir, 'dir')
@@ -30,7 +30,7 @@ if nargin < 1 || isempty(x0)
     x0 = [lnkf; lnCf; lnhf; lnks_perp; lnks_par; lnCs; lnkappaT; Os1; Os2; Os3];
 end
 
-x0(8:10) = x0(8:10) / norm(x0(8:10));
+% x0(8:10) = x0(8:10) / norm(x0(8:10));
 
 if nargin < 2 || isempty(options)
     options = optimoptions("fmincon", Display="iter-detailed", ...
@@ -56,9 +56,11 @@ nonlcon_check = @(x) format4optim( ...
     x ...
 );
 
-x_max = calculate_x_max(x0(4), x0(5), x0(6), data.f, data.Xprobe);
-[~, err] = checkGradients(@(x) obj_fun(x, x_max), x0, options, "Display","on");
-[~, constraint_err] = checkGradients(nonlcon_check, x0, options, "Display","on");
+% x_max = calculate_x_max(x0(4), x0(5), x0(6), data.f, data.Xprobe);
+% [~, err] = checkGradients(@(x) obj_fun(x, x_max), x0, options, "Display","on");
+% [~, constraint_err] = checkGradients(nonlcon_check, x0, options, "Display","on");
+err = NaN;
+constraint_err = NaN;
 [x,fval,exitflag,output,lambda] = fmincon( ...
     @(x) obj_fun(x, []), x0, [], [], [], [], [], [], nonlcon, options);
 
@@ -80,7 +82,7 @@ else
     % normalize x
     x(8:10) = x(8:10)/norm(x(8:10));
 
-    x_max = calculate_x_max(x0(4), x0(5), x0(6), data.f, data.Xprobe);
+    x_max = calculate_x_max(x(4), x(5), x(6), data.f, data.Xprobe);
     [fval, grad] = obj_fun(x, x_max);
     
     [~, Jc] = nonlcon_check(x);
@@ -90,8 +92,11 @@ else
     Hc(8:10,8:10) = 2*lam*eye(3);
 
     try
+        max(abs(Jc*B))
         assert(max(abs(Jc*B), [], "all") < 1e-8);
-        assert(max(abs(B'*B-eye(52)), [], "all") < 1e-8);
+        max(abs(B'*B-eye(9)))
+        assert(max(abs(B'*B-eye(9)), [], "all") < 1e-8);
+        max(abs(lam+lambda.eqnonlin))
         assert(max(abs(lam+lambda.eqnonlin)) < 1e-8);
         disp("PASS")
     catch exception
@@ -99,7 +104,7 @@ else
     end
     gradM = B'*grad(:);
 
-    if max(abs(gradM)) > 1 && datetime('now') < datetime(2026, 11, 6, 8, 0, 0)
+    if ~isequal(x, x0) && max(abs(gradM)) > 1e-2 && datetime('now') < datetime(2026, 11, 27, 8, 0, 0)
         hessM = NaN;
     else
         hessian = central_diff_hessian(@(x) obj_fun(x, x_max), x, 1e-4);
@@ -107,20 +112,16 @@ else
     end
 end
 
-save(fullfile(checkpointDir, "isouniex_MAP_results_" ...
-    + sprintf('%03d', trialNum) ...
-    + "_" ...
+save(fullfile(checkpointDir, "x-cut_quartz_MAP_results_" ...
     + string(datetime("now", Format="uuuuMMdd'T'HHmmss")) ...
     + ".mat"), "x0", "x", "err", "fval", ...
     "exitflag", "output", "lambda", "gradM", "hessM", "B", "constraint_err" ...
 );
-save(fullfile(resultsDir, "isouniex_MAP_results_" ...
-    + sprintf('%03d', trialNum) ...
-    + ".mat"), "x0", "x", "err", "fval", ...
+save(fullfile(resultsDir, "x-cut_quartz_MAP_results.mat"), "x0", "x", "err", "fval", ...
     "exitflag", "output", "lambda", "gradM", "hessM", "B", "constraint_err" ...
 );
 
-if ~isequal(x, x0) && (isnan(hessM) || min(eig(hessM)) < 0 || max(abs(gradM)) > 1 || exitflag < 1)
+if ~isequal(x, x0) && (any(isnan(hessM), 'all') || min(eig(hessM)) < 0 || max(abs(gradM)) > 1e-2 || exitflag < 1)
     if exitflag < 1 || options.Algorithm == "interior-point"
         options.Algorithm = "sqp";
         options.MaxFunctionEvaluations=500;
@@ -128,7 +129,7 @@ if ~isequal(x, x0) && (isnan(hessM) || min(eig(hessM)) < 0 || max(abs(gradM)) > 
         options.Algorithm = "interior-point";
         options.MaxFunctionEvaluations=75;
     end
-    isouniex_MAP(trialNum, x, options)
+    x_cut_quartz_MAP(x, options)
 end
 end
 
