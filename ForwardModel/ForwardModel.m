@@ -9,13 +9,14 @@ classdef ForwardModel
     end
 
     methods
-        function obj = ForwardModel(film_isotropy, sub_isotropy, inf_sub_thickness)
+        function obj = ForwardModel(film_isotropy, sub_isotropy, inf_sub_thickness, flat_top)
             %UNTITLED Construct an instance of this class
             %   Detailed explanation goes here
             arguments
                 film_isotropy (1,1) IsotropyEnum
                 sub_isotropy  (1,1) IsotropyEnum
                 inf_sub_thickness (1,1) logical = true;
+                flat_top (1,1) logical = false;
             end
             obj.film_2tensor_handle = film_isotropy.toTensor;
             obj.sub_2tensor_handle = sub_isotropy.toTensor;
@@ -23,6 +24,13 @@ classdef ForwardModel
                 obj.T0hat_handle = @unif_infinite;
             else
                 obj.T0hat_handle = @unif_finite;
+            end
+            
+            % Flat top heat source
+            if flat_top & inf_sub_thickness 
+                obj.T0hat_handle = @T0hat_infinite_flat_top_auto_sorted;
+            elseif flat_top & ~inf_sub_thickness
+                obj.T0hat_handle = @T0hat_finite_flat_top_auto_sorted;
             end
         end
 
